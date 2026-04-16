@@ -202,7 +202,11 @@ class CongestionDropWorker(AbstractThread):
             while not self.m_mut.acquire(blocking=False):
                 pass
             print("Lock acquire by initial_load")
-            self.my_index_algo.insert(X,ids)
+            initial_loader = getattr(self.my_index_algo, "initial_load", None)
+            if callable(initial_loader):
+                initial_loader(X, ids)
+            else:
+                self.my_index_algo.insert(X,ids)
             print("Lock to be released by initial_load")
             self.m_mut.release()
         return
@@ -329,6 +333,18 @@ class BaseCongestionDropANN(BaseANN):
 
         for i in range(parallel_workers):
             self.workers.append(CongestionDropWorker(my_index_algo=my_index_algos[i]))
+
+    def track(self):
+        return "congestion"
+
+    def load_index(self, dataset):
+        return False
+
+    def index_files_to_store(self, dataset):
+        raise NotImplementedError("Congestion indices are not persisted by default")
+
+    def done(self):
+        self.endHPC()
 
     def setup(self, dtype, max_pts, ndims) -> None:
         for i in range(self.parallel_workers):

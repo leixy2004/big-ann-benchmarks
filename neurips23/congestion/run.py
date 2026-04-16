@@ -1061,7 +1061,7 @@ class CongestionRunner(BaseRunner):
         result_map = {}
         num_searches = 0
         num_batch = 0
-        counts = {'initial':0,'batch_insert':0,'insert':0,'delete':0,'search':0,'stress_test':0,'maintenance_rebuild':0}
+        counts = {'initial':0,'batch_insert':0,'insert':0,'delete':0,'search':0,'stress_test':0,'maintenance_rebuild':0,'gamma_sweep':0}
         attrs = {
             "name": algo_name,
             "pendingWrite":0,
@@ -1612,6 +1612,144 @@ class CongestionRunner(BaseRunner):
                         print(f"Skipping maintenance rebuild at step {step+1} (policy gating, ratio={maintenance_state.deletion_ratio():.4f})")
                         continue
                     trigger_rebuild_event(step + 1, "manual_runbook", intervals=intervals_override if intervals_override else None, forced=force)
+
+                case 'gamma_sweep':
+                    gamma = float(entry['gamma'])
+                    start = int(entry['start'])
+                    end = int(entry['end'])
+                    total_ops = int(entry['total_operations'])
+                    zipf_alpha = float(entry.get('zipf_alpha', 0.0))
+                    random_seed = int(entry.get('random_seed', 42))
+
+                    print(f"Gamma Sweep: gamma={gamma}, range=[{start}, {end}), ops={total_ops}")
+
+                    write_prob = 1.0 / (1.0 + gamma)
+
+                    insert_latencies = []
+                    delete_latencies = []
+                    query_latencies = []
+
+                    insert_count = 0
+                    delete_count = 0
+                    query_count = 0
+
+                    rng = random.Random(random_seed)
+
+                    n = end - start
+                    all_ids = list(range(start, end))
+                    rng.shuffle(all_ids)
+
+                    split_idx = n // 2
+                    inside_ids = all_ids[:split_idx]
+                    outside_ids = all_ids[split_idx:]
+
+                    if zipf_alpha > 0.0:
+                        query_ranks = list(range(n))
+                        weights = [1.0 / ((r + 1) ** zipf_alpha) for r in query_ranks]
+                        total_weight = sum(weights)
+                        zipf_cdf = []
+                        cumsum = 0.0
+                        for w in weights:
+                            cumsum += w / total_weight
+                            zipf_cdf.append(cumsum)
+                    else:
+                        zipf_cdf = None
+
+                    def sample_query_id():
+                        if zipf_cdf is not None:
+                            r = rng.random()
+                            for i, cum_prob in enumerate(zipf_cdf):
+                                if r <= cum_prob:
+                                    return start + i
+                            return start + n - 1
+                        else:
+                            return start + rng.randint(0, n - 1)
+
+                    tracemalloc.start()
+                    cache_monitor = get_cache_monitor()
+                    op_start_time = time.time()
+
+                    for op_idx in range(total_ops):
+                        if rng.random() < write_prob:
+                            target_size = n // 2
+
+                            if len(inside_ids) > target_size:
+                                del_idx = rng.randint(0, len(inside_ids) - 1)
+                                del_id = inside_ids[del_idx]
+
+                                t0 = time.time()
+                                cache_monitor.measure_operation(
+                                    algo.delete, np.array([del_id], dtype=np.uint32)
+                                )
+                                delete_latencies.append((time.time() - t0) * 1e6)
+                                delete_count += 1
+
+                                outside_ids.append(del_id)
+                                inside_ids.pop(del_idx)
+                            else:
+                                ins_idx = rng.randint(0, len(outside_ids) - 1)
+                                ins_id = outside_ids[ins_idx]
+
+                                data = ds.get_data_in_range(ins_id, ins_id + 1)
+                                t0 = time.time()
+                                cache_monitor.measure_operation(
+                                    algo.insert, data, np.array([ins_id], dtype=np.uint32)
+                                )
+                                insert_latencies.append((time.time() - t0) * 1e6)
+                                insert_count += 1
+
+                                inside_ids.append(ins_id)
+                                outside_ids.pop(ins_idx)
+                        else:
+                            qid = sample_query_id()
+                            query_vec = ds.get_data_in_range(qid, qid + 1)
+
+                            t0 = time.time()
+                            cache_monitor.measure_operation(
+                                algo.query, query_vec, count
+                            )
+                            query_latencies.append((time.time() - t0) * 1e6)
+                            query_count += 1
+
+                            _ = algo.get_results()
+
+                        if (op_idx + 1) % (total_ops // 10) == 0:
+                            elapsed = time.time() - op_start_time
+                            print(f"  Progress: {op_idx+1}/{total_ops} ops, "
+                                  f"elapsed={elapsed:.2f}s, "
+                                  f"I={insert_count}, D={delete_count}, Q={query_count}")
+
+                    op_end_time = time.time()
+                    total_time = op_end_time - op_start_time
+
+                    current, peak = tracemalloc.get_traced_memory()
+                    if peak > attrs['updateMemoryFootPrint']:
+                        attrs['updateMemoryFootPrint'] = peak
+                    tracemalloc.stop()
+
+                    attrs['latencyInsert'].append(sum(insert_latencies) if insert_latencies else 0)
+                    attrs['latencyDelete'].append(sum(delete_latencies) if delete_latencies else 0)
+                    attrs['latencyQuery'].append(sum(query_latencies) if query_latencies else 0)
+
+                    attrs.setdefault('gamma_sweep_metrics', []).append({
+                        'gamma': gamma,
+                        'total_ops': total_ops,
+                        'insert_count': insert_count,
+                        'delete_count': delete_count,
+                        'query_count': query_count,
+                        'total_time_sec': total_time,
+                        'insert_latencies': insert_latencies,
+                        'delete_latencies': delete_latencies,
+                        'query_latencies': query_latencies,
+                    })
+
+                    if total_time > 0:
+                        attrs.setdefault('insertThroughput', []).append(insert_count / total_time)
+                        attrs.setdefault('batchThroughput', []).append(query_count / total_time)
+
+                    print(f"  Gamma Sweep complete: I={insert_count}, D={delete_count}, Q={query_count}, "
+                          f"time={total_time:.2f}s, throughput={total_ops/total_time:.2f} ops/s")
+                    counts['gamma_sweep'] += 1
 
                 case 'replace':
                     tags_to_replace = np.arange(entry['tags_start'], entry['tags_end'], dtype=np.uint32)

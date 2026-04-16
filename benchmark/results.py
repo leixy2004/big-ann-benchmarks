@@ -9,6 +9,22 @@ import torch
 import traceback
 import pandas as pd
 
+
+def _as_batch_list(values, *, drop_last=False):
+    if values is None:
+        return []
+    if isinstance(values, (int, float)):
+        return [] if drop_last else [values]
+    if isinstance(values, (str, bytes)):
+        return []
+    try:
+        items = list(values)
+    except TypeError:
+        return [values]
+    if drop_last and items:
+        return items[:-1]
+    return items
+
 def store_latency(f1, f2, f3, attrs):
     latency_data = []
     throughput_data = []
@@ -16,9 +32,14 @@ def store_latency(f1, f2, f3, attrs):
     cache_miss_insert_data = []
     cache_miss_query_data = []
 
+    for path in (f1, f2, f3):
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+
     # batchLatency
     for op_idx, op_latencies in enumerate(attrs.get('batchLatency', [])):
-        for batch_idx, latency in enumerate(op_latencies[:-1]):
+        for batch_idx, latency in enumerate(_as_batch_list(op_latencies, drop_last=True)):
             latency_data.append({
                 'op_id': op_idx,
                 'batch_id': batch_idx,
@@ -27,7 +48,7 @@ def store_latency(f1, f2, f3, attrs):
 
     # batchThroughput
     for op_idx, op_throughputs in enumerate(attrs.get('batchThroughput', [])):
-        for batch_idx, throughput in enumerate(op_throughputs):
+        for batch_idx, throughput in enumerate(_as_batch_list(op_throughputs)):
             throughput_data.append({
                 'op_id': op_idx,
                 'batch_id': batch_idx,
@@ -36,7 +57,7 @@ def store_latency(f1, f2, f3, attrs):
 
     # batchInsertLatency
     for op_idx, op_insert_latencies in enumerate(attrs.get('batchinsertThroughtput', [])):
-        for batch_idx, insert_latency in enumerate(op_insert_latencies):
+        for batch_idx, insert_latency in enumerate(_as_batch_list(op_insert_latencies)):
             insert_latency_data.append({
                 'op_id': op_idx,
                 'batch_id': batch_idx,
@@ -97,10 +118,12 @@ def store_latency(f1, f2, f3, attrs):
     # Store cache miss data to separate CSV files
     if cache_miss_insert_data:
         cache_insert_filename = f1.replace('_batchLatency.csv', '_cacheMissInsert.csv')
+        os.makedirs(os.path.dirname(cache_insert_filename), exist_ok=True)
         pd.DataFrame(cache_miss_insert_data).to_csv(cache_insert_filename, index=False)
 
     if cache_miss_query_data:
         cache_query_filename = f1.replace('_batchLatency.csv', '_cacheMissQuery.csv')
+        os.makedirs(os.path.dirname(cache_query_filename), exist_ok=True)
         pd.DataFrame(cache_miss_query_data).to_csv(cache_query_filename, index=False)
 
 

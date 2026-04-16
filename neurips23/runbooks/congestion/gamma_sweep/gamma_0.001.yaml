@@ -1,0 +1,74 @@
+sift:
+  max_pts: 1000000
+  1:
+    operation: "startHPC"
+  2:
+    operation: "initial"
+    start: 0
+    end: 50000
+  3:
+    operation: "gamma_sweep"
+    gamma: 0.001
+    start: 50000
+    end: 1000000
+    total_operations: 100000
+    batch_size: 100
+    query_interval: 1000
+    random_seed: 42
+  4:
+    operation: "waitPending"
+  5:
+    operation: "search"
+  6:
+    operation: "endHPC"
+  gt_url: "none"
+
+random-xs:
+  max_pts: 10000
+  1:
+    operation: "startHPC"
+  2:
+    operation: "initial"
+    start: 0
+    end: 5000
+  3:
+    operation: "gamma_sweep"
+    gamma: 0.001
+    start: 5000
+    end: 10000
+    total_operations: 5000
+    batch_size: 50
+    query_interval: 50
+    random_seed: 42
+  4:
+    operation: "waitPending"
+  5:
+    operation: "search"
+  6:
+    operation: "endHPC"
+  gt_url: "none"
+
+msturing-10M-clustered:
+  max_pts: 10000000
+  1:
+    operation: "startHPC"
+  2:
+    operation: "initial"
+    start: 0
+    end: 500000
+  3:
+    operation: "gamma_sweep"
+    gamma: 0.001
+    start: 500000
+    end: 10000000
+    total_operations: 1000000
+    batch_size: 500
+    query_interval: 10000
+    random_seed: 42
+  4:
+    operation: "waitPending"
+  5:
+    operation: "search"
+  6:
+    operation: "endHPC"
+  gt_url: "none"

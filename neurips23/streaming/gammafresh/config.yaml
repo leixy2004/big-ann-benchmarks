@@ -1,0 +1,90 @@
+msturing-1M:
+  gammafresh:
+    docker-tag: neurips23-streaming-gammafresh
+    module: neurips23.streaming.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 48, "ef_construction": 100, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.5,
+              "maintenance_interval": 64,
+              "maintenance_query_interval": 64,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+msturing-10M-clustered:
+  gammafresh:
+    docker-tag: neurips23-streaming-gammafresh
+    module: neurips23.streaming.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 48, "ef_construction": 100, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.5,
+              "maintenance_interval": 64,
+              "maintenance_query_interval": 64,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+random-xs:
+  gammafresh:
+    docker-tag: neurips23-streaming-gammafresh
+    module: neurips23.streaming.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 12, "ef_construction": 100, "ef_search": 16},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.5,
+              "maintenance_interval": 64,
+              "maintenance_query_interval": 64,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          },
+          {
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 100, "ef_search": 32},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.5,
+              "maintenance_interval": 64,
+              "maintenance_query_interval": 64,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          },
+          {
+            "backend": "HNSW",
+            "backend_config": {"m": 48, "ef_construction": 100, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.5,
+              "maintenance_interval": 64,
+              "maintenance_query_interval": 64,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]

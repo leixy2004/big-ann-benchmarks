@@ -18,7 +18,7 @@ def load_runbook_congestion(dataset_name, max_pts, runbook_file):
         run_list = []
         while i in runbook:
             entry = runbook.get(i)
-            if entry['operation'] not in {'initial','insert', 'delete', 'search', 'replace', 'batch_insert','startHPC', 'endHPC', 'waitPending', 'enableScenario', 'batch_insert_delete', 'auto_batch_delete', 'stress_test', 'maintenance_rebuild'}:
+            if entry['operation'] not in {'initial','insert', 'delete', 'search', 'replace', 'batch_insert','startHPC', 'endHPC', 'waitPending', 'enableScenario', 'batch_insert_delete', 'auto_batch_delete', 'stress_test', 'maintenance_rebuild', 'gamma_sweep'}:
                 raise Exception('Undefined runbook operation')
             if entry['operation'] in {'batch_insert', 'maintenance_rebuild', 'auto_batch_delete'}:
                 if 'start' not in entry:
@@ -47,6 +47,19 @@ def load_runbook_congestion(dataset_name, max_pts, runbook_file):
                     missing = [f for f in required_fields if f not in entry]
                     if missing:
                         raise Exception(f"Missing fields for stress_test operation: {', '.join(missing)}")
+            if entry['operation'] == 'gamma_sweep':
+                if 'gamma' not in entry:
+                    raise Exception('gamma not specified in gamma_sweep operation')
+                if 'start' not in entry:
+                    raise Exception('Start not specified in gamma_sweep operation')
+                if 'end' not in entry:
+                    raise Exception('End not specified in gamma_sweep operation')
+                if 'total_operations' not in entry:
+                    raise Exception('total_operations not specified in gamma_sweep operation')
+                if entry['start'] < 0 or entry['start'] >= max_pts:
+                    raise Exception('Start out of range in gamma_sweep operation')
+                if entry['end'] < 0 or entry['end'] > max_pts:
+                    raise Exception('End out of range in gamma_sweep operation')
             if entry['operation'] in {'replace'}:
                 if 'tags_start' not in entry:
                     raise Exception('Start of indices to be replaced not specified in runbook')
