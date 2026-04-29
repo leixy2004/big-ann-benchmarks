@@ -166,6 +166,7 @@ def compute_metrics_all_runs(dataset, dataset_name, res, recompute=False,
             true_nn = dataset.get_private_groundtruth() if private_query else dataset.get_groundtruth()
         elif neurips23track == 'streaming':
             true_nn_across_steps = []
+            true_nn_across_batches = []
             gt_dir = benchmark.streaming.compute_gt.gt_dir(dataset, runbook_path)
             max_pts, runbook = load_runbook_streaming(dataset_name, dataset.nb, runbook_path)
             for step, entry in enumerate(runbook):
@@ -175,6 +176,7 @@ def compute_metrics_all_runs(dataset, dataset_name, res, recompute=False,
                     true_nn_across_steps.append(true_nn)
         elif neurips23track == "concurrent":
             true_nn_across_steps = []
+            true_nn_across_batches = []
             gt_dir = benchmark.concurrent.compute_gt.gt_dir(dataset, runbook_path)
             max_pts, cc_config, runbook = load_runbook_concurrent(dataset_name, dataset.nb, runbook_path)
             for step, entry in enumerate(runbook):
@@ -416,7 +418,7 @@ def compute_metrics_all_runs(dataset, dataset_name, res, recompute=False,
                                 'value': value,
                             })
 
-                    tag = properties['updateMemoryFootPrint']
+                    tag = properties.get('updateMemoryFootPrint', '')
                     if long_data:
                         df = pd.DataFrame(long_data)
                         # output_dir = "results_temp"

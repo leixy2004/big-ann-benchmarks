@@ -1,8 +1,15 @@
 from __future__ import annotations
 
 import importlib
+from pathlib import Path
 
 import numpy as np
+
+from benchmark.algorithms.definitions import get_definitions
+
+
+_ROOT = Path(__file__).resolve().parents[1]
+_CONFIG = _ROOT / "neurips23" / "congestion" / "gammafresh" / "config.yaml"
 
 
 class _FakeIndex:
@@ -60,3 +67,33 @@ def test_congestion_gammafresh_adapter(monkeypatch):
 
     assert algo.res.shape == (1, 1)
     assert algo.workers[0].my_index_algo.index.initial_loaded is True
+
+
+def test_congestion_gammafresh_definitions_cover_paper_datasets():
+    definitions = get_definitions(
+        str(_CONFIG),
+        128,
+        "sift",
+        "euclidean",
+        10,
+    )
+    assert definitions
+    assert all(defn.algorithm == "gammafresh" for defn in definitions)
+
+    openimage = get_definitions(
+        str(_CONFIG),
+        512,
+        "openimage-streaming",
+        "euclidean",
+        10,
+    )
+    assert openimage
+
+    multimodal = get_definitions(
+        str(_CONFIG),
+        768,
+        "coco",
+        "euclidean",
+        10,
+    )
+    assert multimodal

@@ -247,6 +247,9 @@ if __name__ == "__main__":
         choices=['streaming', 'congestion', 'concurrent'],
         required=True)
     parser.add_argument(
+        '--dataset',
+        help='Only export one dataset')
+    parser.add_argument(
         '--recompute',
         action='store_true',
         help='Path to the output csv file')
@@ -288,6 +291,8 @@ if __name__ == "__main__":
     is_first = True
     for track in tracks:
         for dataset_name in datasets:
+            if args.dataset and dataset_name != args.dataset:
+                continue
             if track == 'congestion' and args.output == 'fairness' and dataset_name not in FAIRNESS_DATASETS:
                 continue
             if track=="concurrent" and dataset_name not in concurrent_dataset_name:

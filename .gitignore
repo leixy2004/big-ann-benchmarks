@@ -6,9 +6,9 @@ data/*
 *.class
 
 *.log
+export-*.csv
 
 results/*
-!results/*.png
 
 venv
 

@@ -115,7 +115,10 @@ def run(definition, dataset, count, run_count, rebuild=True,
                       (pos, len(query_argument_groups)))
 
                 if query_arguments:
-                    algo.set_query_arguments(*query_arguments)
+                    if isinstance(query_arguments, dict):
+                        algo.set_query_arguments(query_arguments)
+                    else:
+                        algo.set_query_arguments(*query_arguments)
                 if neurips23track in ['streaming', 'congestion']:
                     descriptor, results = custom_runner.run_task(
                         algo, ds, distance, count, 1, search_type, private_query, runbook, definition, query_arguments, runbook_path, dataset)
@@ -422,5 +425,4 @@ def run_no_docker(definition, dataset, count, runs, timeout, rebuild,
     cmd.append(json.dumps(definition.arguments))
     cmd += [json.dumps(qag) for qag in definition.query_argument_groups]
     run_from_cmdline(cmd)
-
 

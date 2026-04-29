@@ -152,7 +152,13 @@ def get_result_filename(dataset=None, count=None, definition=None,
                     build_args = [args['indexkey']]
         except:
                 pass
-        data = build_args + query_arguments
+        if query_arguments is None:
+            query_args = []
+        elif isinstance(query_arguments, list):
+            query_args = query_arguments
+        else:
+            query_args = [query_arguments]
+        data = build_args + query_args
         data = re.sub(r'\W+', '_', json.dumps(data, sort_keys=True)).strip('_')
         if len(data) > 150:
             data = data[-149:]
@@ -186,7 +192,13 @@ def get_cc_result_filename(dataset=None, count=None, definition=None,
                     build_args = [args['indexkey']]
         except:
                 pass
-        data = build_args + query_arguments
+        if query_arguments is None:
+            query_args = []
+        elif isinstance(query_arguments, list):
+            query_args = query_arguments
+        else:
+            query_args = [query_arguments]
+        data = build_args + query_args
         data = re.sub(r'\W+', '_', json.dumps(data, sort_keys=True)).strip('_')
         
         data += f"_b{cc_config['batch_size']}"

@@ -59,10 +59,8 @@ class candy_hnsw(BaseStreamingANN):
         return
 
     def query(self, X, k):
-
-
         queryTensor = torch.from_numpy(X.copy())
-        results = np.array(self.index.searchIndex(queryTensor, k))
+        results = np.array(self.index.searchIndexParam(queryTensor, k, int(self.ef)))
         ids = self.my_index[results]
         res = ids.reshape(X.shape[0], k)
         self.res = res

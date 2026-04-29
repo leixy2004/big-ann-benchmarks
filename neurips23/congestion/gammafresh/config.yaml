@@ -20,3 +20,348 @@ random-xs:
           }]
         query-args: |
           [{}]
+
+sift:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 32, "ef_construction": 120, "ef_search": 80},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+glove:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 32, "ef_construction": 120, "ef_search": 80},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+msong:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 32, "ef_construction": 120, "ef_search": 80},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+sun:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+dpr:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+reddit:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+coco:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+trevi:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 16, "ef_construction": 100, "ef_search": 48},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+wte-0.05:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+wte-0.2:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+wte-0.4:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+wte-0.6:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+wte-0.8:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+openimage-streaming:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 24, "ef_construction": 120, "ef_search": 64},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]
+
+msturing-30M-clustered:
+  gammafresh:
+    docker-tag: neurips23-congestion-gammafresh
+    module: neurips23.congestion.gammafresh.gammafresh
+    constructor: gammafresh
+    base-args: ["@metric"]
+    run-groups:
+      base:
+        args: |
+          [{
+            "backend": "HNSW",
+            "backend_config": {"m": 32, "ef_construction": 120, "ef_search": 80},
+            "gamma_fresh": {
+              "split_factor": 4.0,
+              "gamma_split_threshold": 0.4,
+              "maintenance_interval": 32,
+              "maintenance_query_interval": 32,
+              "maintenance_query_threshold_scale": 0.5
+            }
+          }]
+        query-args: |
+          [{}]

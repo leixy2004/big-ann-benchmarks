@@ -4,7 +4,7 @@
 DATASETS=("glove" "msong" "sun" "trevi" "dpr" "reddit" "random-experiment" "random-plus-experiment" "sift" "msturing-30M-clustered" "wte-0.05" "wte-0.2" "wte-0.4" "wte-0.6" "wte-0.8" "cirr" "coco")
 
 
-ALGORITHMS=("candy_hnsw" "candy_dco" "candy_lvq" "candy_lsh" "candy_l2h")
+ALGORITHMS=("candy_hnsw" "candy_dco" "candy_lvq" "candy_lsh" "candy_l2h" "gammafresh")
 DATASETS=("sift")
 
 # Iterate through each combination of algorithm and dataset

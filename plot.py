@@ -13,7 +13,7 @@ from benchmark.algorithms.definitions import get_definitions
 from benchmark.plotting.metrics import all_metrics as metrics
 from benchmark.plotting.utils import (get_plot_label, compute_metrics,
         create_linestyles, create_pointset)
-from benchmark.results import (store_results, load_all_results, get_unique_algorithms)
+from benchmark.results import load_all_results
 
 
 def create_plot(all_data, raw, x_scale, y_scale, xn, yn, fn_out, linestyles):
@@ -153,6 +153,11 @@ if __name__ == "__main__":
         default='none'
     )
     parser.add_argument(
+        '--runbook_path',
+        help='runbook yaml path for neurips23 streaming track',
+        default='neurips23/runbooks/streaming/simple_runbook.yaml'
+    )
+    parser.add_argument(
         '--private-query',
         help='Use the private queries and ground truth',
         action='store_true')
@@ -172,18 +177,28 @@ if __name__ == "__main__":
 
     count = int(args.count)
     if not args.csv:
-        unique_algorithms = get_unique_algorithms()
-        results = load_all_results(args.dataset, count, neurips23track=args.neurips23track)
+        results = load_all_results(
+            args.dataset,
+            count,
+            neurips23track=args.neurips23track,
+            runbook_path=args.runbook_path if args.neurips23track == 'streaming' else None,
+        )
         if args.private_query:
             runs = compute_metrics(dataset.get_private_groundtruth(k=args.count),
                                     results, args.x_axis, args.y_axis, args.recompute)
         else:
             runs = compute_metrics(dataset.get_groundtruth(k=args.count),
                                     results, args.x_axis, args.y_axis, args.recompute)
+        unique_algorithms = set(runs)
     else:
         with open(args.csv) as csvfile:
             reader = csv.DictReader(csvfile)
-            data = [row for row in reader if row['dataset'] == args.dataset and
+            def dataset_matches(row_dataset: str) -> bool:
+                if row_dataset == args.dataset:
+                    return True
+                return row_dataset.startswith(f"{args.dataset}(")
+
+            data = [row for row in reader if dataset_matches(row['dataset']) and
                         row['track'] == args.neurips23track]
             runs = defaultdict(list)
             for result in data:
